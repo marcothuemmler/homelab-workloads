@@ -20,6 +20,10 @@ spec:
       containers:
         - name: umami
           image: ghcr.io/umami-software/umami@sha256:b64f40400d77bcadd39cf5c62a1e368c99524ca442024f96e1133355a19a5dbc
+          resources:
+            requests:
+              cpu: 50m
+              memory: 256Mi
           env:
             - name: HOSTNAME
               value: 0.0.0.0

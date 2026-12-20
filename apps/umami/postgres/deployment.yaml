@@ -32,6 +32,10 @@ spec:
       containers:
         - name: postgres
           image: docker.io/library/postgres@sha256:eab009ce9447a891d9482702d370bbf132c18563bb87cfdcc2b815c6d3b0372f
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
           args: ["postgres", "-c", "listen_addresses=*"]
           env:
             - name: POSTGRES_DB
