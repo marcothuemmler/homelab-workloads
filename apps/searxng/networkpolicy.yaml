@@ -55,19 +55,6 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: valkey-deny-egress
-  namespace: searxng
-spec:
-  podSelector:
-    matchLabels:
-      app: valkey
-  policyTypes:
-    - Egress
-  egress: []
----
-apiVersion: networking.k8s.io/v1
-kind: NetworkPolicy
-metadata:
   name: searxng-restrict-egress
   namespace: searxng
 spec:
