@@ -1,4 +1,6 @@
 # Source: https://github.com/traefik/traefik/blob/v3.8.2/docs/content/reference/dynamic-configuration/kubernetes-gateway-rbac.yml
+# Copyright (c) 2016-2020 Containous SAS; 2020-2025 Traefik Labs
+# SPDX-License-Identifier: MIT
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
