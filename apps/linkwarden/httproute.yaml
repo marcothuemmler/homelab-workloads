@@ -1,0 +1,35 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: linkwarden
+  namespace: linkwarden
+spec:
+  parentRefs:
+    - name: lan
+      namespace: traefik
+      sectionName: https-linkwarden
+  hostnames:
+    - linkwarden.example.com
+  rules:
+    - backendRefs:
+        - name: linkwarden
+          port: 3000
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: linkwarden-redirect
+  namespace: linkwarden
+spec:
+  parentRefs:
+    - name: lan
+      namespace: traefik
+      sectionName: http
+  hostnames:
+    - linkwarden.example.com
+  rules:
+    - filters:
+        - type: RequestRedirect
+          requestRedirect:
+            scheme: https
+            statusCode: 301

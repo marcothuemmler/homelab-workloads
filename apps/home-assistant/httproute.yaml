@@ -1,0 +1,35 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: home-assistant
+  namespace: home-assistant
+spec:
+  parentRefs:
+    - name: lan
+      namespace: traefik
+      sectionName: https-home-assistant
+  hostnames:
+    - homeassistant.example.com
+  rules:
+    - backendRefs:
+        - name: home-assistant
+          port: 80
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: home-assistant-redirect
+  namespace: home-assistant
+spec:
+  parentRefs:
+    - name: lan
+      namespace: traefik
+      sectionName: http
+  hostnames:
+    - homeassistant.example.com
+  rules:
+    - filters:
+        - type: RequestRedirect
+          requestRedirect:
+            scheme: https
+            statusCode: 301
