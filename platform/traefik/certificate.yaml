@@ -1,0 +1,55 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: searxng
+  namespace: traefik
+spec:
+  secretName: searxng-tls
+  dnsNames:
+    - search.example.com
+  issuerRef:
+    name: letsencrypt-cloudflare
+    kind: ClusterIssuer
+    group: cert-manager.io
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: umami
+  namespace: traefik
+spec:
+  secretName: umami-tls
+  dnsNames:
+    - umami.example.com
+  issuerRef:
+    name: letsencrypt-cloudflare
+    kind: ClusterIssuer
+    group: cert-manager.io
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: linkwarden
+  namespace: traefik
+spec:
+  secretName: linkwarden-tls
+  dnsNames:
+    - linkwarden.example.com
+  issuerRef:
+    name: letsencrypt-cloudflare
+    kind: ClusterIssuer
+    group: cert-manager.io
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: home-assistant
+  namespace: traefik
+spec:
+  secretName: home-assistant-tls
+  dnsNames:
+    - homeassistant.example.com
+  issuerRef:
+    name: letsencrypt-cloudflare
+    kind: ClusterIssuer
+    group: cert-manager.io

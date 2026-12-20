@@ -1,0 +1,13 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - clusterrole.yaml
+  - namespace.yaml
+  - serviceaccount.yaml
+  - clusterrolebinding.yaml
+  - deployment.yaml
+  - service.yaml
+  - gatewayclass.yaml
+  - gateway.yaml
+  - certificate.yaml
