@@ -1,0 +1,12 @@
+- op: add
+  path: /spec/template/spec/containers/0/args/-
+  value: --namespace=cert-manager
+- op: add
+  path: /spec/template/spec/containers/0/args/-
+  value: --enable-certificates-data-source=false
+- op: add
+  path: /spec/template/spec/containers/0/args/-
+  value: --enable-apiservices-injectable=false
+- op: add
+  path: /spec/template/spec/containers/0/args/-
+  value: --enable-customresourcedefinitions-injectable=false

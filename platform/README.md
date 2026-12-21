@@ -36,6 +36,11 @@ kubectl -n metallb-system get ipaddresspools,l2advertisements
 
 `make cert-manager` installs [cert-manager](cert-manager/upstream/kustomization.yaml)
 and waits for the controller, webhook and CA injector.
+The CA injector reads Secrets only in `cert-manager` and updates webhook
+configurations. Injection from Certificate resources is disabled.
+
+The controller uses explicit `Certificate` resources and DNS-01. HTTP-01,
+Ingress annotations and Kubernetes CSR signing are disabled.
 
 The [ClusterIssuer](cert-manager/config/clusterissuer.yaml) uses Let's Encrypt production
 with Cloudflare DNS-01. Update the solver's `dnsNames` to match the
