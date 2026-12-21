@@ -15,6 +15,9 @@ spec:
     spec:
       automountServiceAccountToken: false
       securityContext:
+        runAsNonRoot: true
+        runAsUser: 1001
+        runAsGroup: 65533
         seccompProfile:
           type: RuntimeDefault
       containers:
@@ -27,6 +30,8 @@ spec:
           env:
             - name: HOSTNAME
               value: 0.0.0.0
+            - name: DISABLE_TELEMETRY
+              value: "true"
             - name: APP_SECRET
               valueFrom:
                 secretKeyRef:
