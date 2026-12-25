@@ -15,7 +15,8 @@ spec:
       labels:
         app: prometheus
     spec:
-      automountServiceAccountToken: false
+      serviceAccountName: prometheus
+      automountServiceAccountToken: true
       terminationGracePeriodSeconds: 60
       securityContext:
         runAsNonRoot: true
