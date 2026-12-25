@@ -4,6 +4,9 @@ kind: Kustomization
 resources:
   - namespace.yaml
   - rbac.yaml
+  - kube-state-metrics-rbac.yaml
+  - kube-state-metrics-deployment.yaml
+  - kube-state-metrics-service.yaml
   - storage.yaml
   - deployment.yaml
   - service.yaml
@@ -18,3 +21,5 @@ configMapGenerator:
 images:
   - name: docker.io/prom/prometheus
     digest: sha256:a6f2ddb4d32d78318cb4b13444db5bc15121785be19b74599ae1067a9a20761c
+  - name: registry.k8s.io/kube-state-metrics/kube-state-metrics
+    digest: sha256:f087de8d12aa88c73469aaec9e72371c299bab95ee662144ba7a31ce848b0b47
