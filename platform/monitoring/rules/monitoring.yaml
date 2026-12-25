@@ -1,0 +1,37 @@
+groups:
+  - name: monitoring-health
+    rules:
+      - alert: PrometheusTargetDown
+        expr: up == 0
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Prometheus target is down"
+          description: "Target {{ $labels.instance }} in job {{ $labels.job }} has been unreachable for more than 5 minutes."
+
+      - alert: PrometheusRuleEvaluationFailure
+        expr: increase(prometheus_rule_evaluation_failures_total[5m]) > 0
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Prometheus rule evaluation failed"
+          description: "Prometheus is experiencing persistent rule evaluation failures."
+
+      - alert: PrometheusTSDBCompactionFailure
+        expr: increase(prometheus_tsdb_compactions_failed_total[15m]) > 0
+        labels:
+          severity: warning
+        annotations:
+          summary: "Prometheus TSDB compaction failed"
+          description: "Prometheus reported a TSDB compaction failure within the last 15 minutes."
+
+      - alert: PrometheusNotificationErrors
+        expr: increase(prometheus_notifications_errors_total[5m]) > 0
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Prometheus notification delivery errors"
+          description: "Prometheus is experiencing persistent errors delivering alerts to Alertmanager."

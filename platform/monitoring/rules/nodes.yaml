@@ -1,0 +1,112 @@
+groups:
+  - name: node-resources
+    rules:
+      - alert: NodeHighCPU
+        expr: |
+          100 * (
+            1 - avg by (instance) (
+              rate(node_cpu_seconds_total{
+                job="node-exporter",mode="idle"
+              }[5m])
+            )
+          ) > 85
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High node CPU utilization"
+          description: "Node {{ $labels.instance }} has CPU utilization above 85% for 15 minutes."
+
+      - alert: NodeHighMemory
+        expr: |
+          100 * (
+            1 - (
+              node_memory_MemAvailable_bytes{job="node-exporter"}
+              /
+              node_memory_MemTotal_bytes{job="node-exporter"}
+            )
+          ) > 85
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High node memory utilization"
+          description: "Node {{ $labels.instance }} has memory utilization above 85% for 10 minutes."
+
+      - alert: NodeCriticalMemory
+        expr: |
+          100 * (
+            1 - (
+              node_memory_MemAvailable_bytes{job="node-exporter"}
+              /
+              node_memory_MemTotal_bytes{job="node-exporter"}
+            )
+          ) > 95
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Critical node memory utilization"
+          description: "Node {{ $labels.instance }} has memory utilization above 95% for 5 minutes."
+
+      - alert: NodeDiskSpaceLow
+        expr: |
+          (
+            100 *
+            node_filesystem_avail_bytes{
+              job="node-exporter",fstype=~"ext[234]|xfs|btrfs|vfat|zfs"
+            }
+            /
+            node_filesystem_size_bytes{
+              job="node-exporter",fstype=~"ext[234]|xfs|btrfs|vfat|zfs"
+            }
+          ) < 15
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Low node disk space"
+          description: "Filesystem {{ $labels.mountpoint }} on {{ $labels.instance }} has less than 15% available space."
+
+      - alert: NodeDiskSpaceCritical
+        expr: |
+          (
+            100 *
+            node_filesystem_avail_bytes{
+              job="node-exporter",fstype=~"ext[234]|xfs|btrfs|vfat|zfs"
+            }
+            /
+            node_filesystem_size_bytes{
+              job="node-exporter",fstype=~"ext[234]|xfs|btrfs|vfat|zfs"
+            }
+          ) < 5
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Critical node disk space"
+          description: "Filesystem {{ $labels.mountpoint }} on {{ $labels.instance }} has less than 5% available space."
+
+      - alert: NodeFilesystemReadOnly
+        expr: |
+          node_filesystem_readonly{
+            job="node-exporter",fstype=~"ext[234]|xfs|btrfs|vfat|zfs"
+          } == 1
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Node filesystem is read-only"
+          description: "Filesystem {{ $labels.mountpoint }} on {{ $labels.instance }} is read-only."
+
+      - alert: NodeFilesystemDeviceError
+        expr: |
+          node_filesystem_device_error{
+            job="node-exporter",fstype=~"ext[234]|xfs|btrfs|vfat|zfs"
+          } == 1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Node filesystem collection error"
+          description: "Node Exporter cannot collect filesystem statistics for {{ $labels.mountpoint }} on {{ $labels.instance }}."

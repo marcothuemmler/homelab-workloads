@@ -2,6 +2,9 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
 resources:
+  - alertmanager-storage.yaml
+  - alertmanager-deployment.yaml
+  - alertmanager-service.yaml
   - grafana-storage.yaml
   - grafana-deployment.yaml
   - grafana-service.yaml
@@ -19,6 +22,17 @@ resources:
   - networkpolicy.yaml
 
 configMapGenerator:
+  - name: prometheus-rules
+    namespace: monitoring
+    files:
+      - rules/monitoring.yaml
+      - rules/nodes.yaml
+      - rules/kubernetes.yaml
+      - rules/certificates.yaml
+  - name: alertmanager-config
+    namespace: monitoring
+    files:
+      - alertmanager/alertmanager.yml
   - name: grafana-dashboard-providers
     namespace: monitoring
     files:
@@ -40,6 +54,8 @@ configMapGenerator:
       - prometheus.yml
 
 images:
+  - name: docker.io/prom/alertmanager
+    digest: sha256:4e3d029e69c7f61dd53a2b31a3dc427a2b81736cffca185c0854075e07969e36
   - name: docker.io/grafana/grafana
     digest: sha256:5733544633c2af3000acf7cb689848aaa9a87f8562d15e3f27b3f0f1341263a7
   - name: docker.io/prom/prometheus

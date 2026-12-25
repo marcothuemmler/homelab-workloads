@@ -1,0 +1,89 @@
+groups:
+  - name: kubernetes-health
+    rules:
+      - alert: KubernetesNodeNotReady
+        expr: |
+          kube_node_status_condition{
+            condition="Ready",status="true"
+          } == 0
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Kubernetes node is not ready"
+          description: "Kubernetes node {{ $labels.node }} has not been Ready for 5 minutes."
+
+      - alert: KubernetesPodCrashLooping
+        expr: |
+          max_over_time(
+            kube_pod_container_status_waiting_reason{
+              reason="CrashLoopBackOff"
+            }[5m]
+          ) == 1
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Kubernetes container is crash looping"
+          description: "Container {{ $labels.container }} in pod {{ $labels.namespace }}/{{ $labels.pod }} is repeatedly crashing."
+
+      - alert: KubernetesPodPending
+        expr: |
+          kube_pod_status_phase{phase="Pending"} == 1
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Kubernetes pod is pending"
+          description: "Pod {{ $labels.namespace }}/{{ $labels.pod }} has been Pending for 15 minutes."
+
+      - alert: KubernetesDeploymentMismatch
+        expr: |
+          kube_deployment_spec_replicas
+          >
+          kube_deployment_status_replicas_available
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Kubernetes deployment replica mismatch"
+          description: "Deployment {{ $labels.namespace }}/{{ $labels.deployment }} has fewer available replicas than requested."
+
+      - alert: KubernetesPVCNotBound
+        expr: |
+          kube_persistentvolumeclaim_status_phase{
+            phase=~"Pending|Lost"
+          } == 1
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Kubernetes PVC is not bound"
+          description: "PVC {{ $labels.namespace }}/{{ $labels.persistentvolumeclaim }} has not been Bound for 10 minutes."
+
+      - alert: KubernetesContainerFrequentRestarts
+        expr: |
+          increase(
+            kube_pod_container_status_restarts_total[15m]
+          ) >= 3
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Kubernetes container restarts frequently"
+          description: "Container {{ $labels.container }} in pod {{ $labels.namespace }}/{{ $labels.pod }} has restarted repeatedly."
+
+      - alert: KubernetesNodeExporterMissing
+        expr: |
+          kube_node_info
+          unless on (node)
+          label_replace(
+            up{job="node-exporter"},
+            "node", "$1", "instance", "(.+)"
+          )
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Node Exporter target is missing"
+          description: "No Node Exporter scrape target exists for Kubernetes node {{ $labels.node }}."

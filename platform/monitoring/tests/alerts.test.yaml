@@ -1,0 +1,1141 @@
+{
+  "rule_files": [
+    "../rules/monitoring.yaml",
+    "../rules/nodes.yaml",
+    "../rules/kubernetes.yaml",
+    "../rules/certificates.yaml"
+  ],
+  "evaluation_interval": "30s",
+  "tests": [
+    {
+      "name": "PrometheusTargetDown healthy",
+      "interval": "30s",
+      "input_series": [
+        {
+          "series": "up{instance=\"example-prometheus:9090\",job=\"prometheus\"}",
+          "values": "1+0x60"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "30m",
+          "alertname": "PrometheusTargetDown",
+          "exp_alerts": []
+        }
+      ]
+    },
+    {
+      "name": "PrometheusTargetDown unhealthy",
+      "interval": "30s",
+      "input_series": [
+        {
+          "series": "up{instance=\"example-prometheus:9090\",job=\"prometheus\"}",
+          "values": "0+0x60"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "1m",
+          "alertname": "PrometheusTargetDown",
+          "exp_alerts": []
+        },
+        {
+          "eval_time": "30m",
+          "alertname": "PrometheusTargetDown",
+          "exp_alerts": [
+            {
+              "exp_labels": {
+                "job": "prometheus",
+                "instance": "example-prometheus:9090",
+                "severity": "critical"
+              },
+              "exp_annotations": {
+                "summary": "Prometheus target is down",
+                "description": "Target example-prometheus:9090 in job prometheus has been unreachable for more than 5 minutes."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "PrometheusRuleEvaluationFailure healthy",
+      "interval": "30s",
+      "input_series": [
+        {
+          "series": "prometheus_rule_evaluation_failures_total{instance=\"example-prometheus:9090\",job=\"prometheus\"}",
+          "values": "0+0x60"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "30m",
+          "alertname": "PrometheusRuleEvaluationFailure",
+          "exp_alerts": []
+        }
+      ]
+    },
+    {
+      "name": "PrometheusRuleEvaluationFailure unhealthy",
+      "interval": "30s",
+      "input_series": [
+        {
+          "series": "prometheus_rule_evaluation_failures_total{instance=\"example-prometheus:9090\",job=\"prometheus\"}",
+          "values": "0+1x60"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "1m",
+          "alertname": "PrometheusRuleEvaluationFailure",
+          "exp_alerts": []
+        },
+        {
+          "eval_time": "30m",
+          "alertname": "PrometheusRuleEvaluationFailure",
+          "exp_alerts": [
+            {
+              "exp_labels": {
+                "job": "prometheus",
+                "instance": "example-prometheus:9090",
+                "severity": "critical"
+              },
+              "exp_annotations": {
+                "summary": "Prometheus rule evaluation failed",
+                "description": "Prometheus is experiencing persistent rule evaluation failures."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "PrometheusTSDBCompactionFailure healthy",
+      "interval": "30s",
+      "input_series": [
+        {
+          "series": "prometheus_tsdb_compactions_failed_total{instance=\"example-prometheus:9090\",job=\"prometheus\"}",
+          "values": "0+0x60"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "30m",
+          "alertname": "PrometheusTSDBCompactionFailure",
+          "exp_alerts": []
+        }
+      ]
+    },
+    {
+      "name": "PrometheusTSDBCompactionFailure unhealthy",
+      "interval": "30s",
+      "input_series": [
+        {
+          "series": "prometheus_tsdb_compactions_failed_total{instance=\"example-prometheus:9090\",job=\"prometheus\"}",
+          "values": "0+1x60"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "30m",
+          "alertname": "PrometheusTSDBCompactionFailure",
+          "exp_alerts": [
+            {
+              "exp_labels": {
+                "job": "prometheus",
+                "instance": "example-prometheus:9090",
+                "severity": "warning"
+              },
+              "exp_annotations": {
+                "summary": "Prometheus TSDB compaction failed",
+                "description": "Prometheus reported a TSDB compaction failure within the last 15 minutes."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "PrometheusNotificationErrors healthy",
+      "interval": "30s",
+      "input_series": [
+        {
+          "series": "prometheus_notifications_errors_total{instance=\"example-prometheus:9090\",job=\"prometheus\"}",
+          "values": "0+0x60"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "30m",
+          "alertname": "PrometheusNotificationErrors",
+          "exp_alerts": []
+        }
+      ]
+    },
+    {
+      "name": "PrometheusNotificationErrors unhealthy",
+      "interval": "30s",
+      "input_series": [
+        {
+          "series": "prometheus_notifications_errors_total{instance=\"example-prometheus:9090\",job=\"prometheus\"}",
+          "values": "0+1x60"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "1m",
+          "alertname": "PrometheusNotificationErrors",
+          "exp_alerts": []
+        },
+        {
+          "eval_time": "30m",
+          "alertname": "PrometheusNotificationErrors",
+          "exp_alerts": [
+            {
+              "exp_labels": {
+                "job": "prometheus",
+                "instance": "example-prometheus:9090",
+                "severity": "critical"
+              },
+              "exp_annotations": {
+                "summary": "Prometheus notification delivery errors",
+                "description": "Prometheus is experiencing persistent errors delivering alerts to Alertmanager."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "NodeHighCPU healthy",
+      "interval": "30s",
+      "input_series": [
+        {
+          "series": "node_cpu_seconds_total{cpu=\"0\",instance=\"example-node\",job=\"node-exporter\",mode=\"idle\"}",
+          "values": "0+27x60"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "30m",
+          "alertname": "NodeHighCPU",
+          "exp_alerts": []
+        }
+      ]
+    },
+    {
+      "name": "NodeHighCPU unhealthy",
+      "interval": "30s",
+      "input_series": [
+        {
+          "series": "node_cpu_seconds_total{cpu=\"0\",instance=\"example-node\",job=\"node-exporter\",mode=\"idle\"}",
+          "values": "0+1.5x60"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "1m",
+          "alertname": "NodeHighCPU",
+          "exp_alerts": []
+        },
+        {
+          "eval_time": "30m",
+          "alertname": "NodeHighCPU",
+          "exp_alerts": [
+            {
+              "exp_labels": {
+                "instance": "example-node",
+                "severity": "warning"
+              },
+              "exp_annotations": {
+                "summary": "High node CPU utilization",
+                "description": "Node example-node has CPU utilization above 85% for 15 minutes."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "NodeHighMemory healthy",
+      "interval": "30s",
+      "input_series": [
+        {
+          "series": "node_memory_MemTotal_bytes{instance=\"example-node\",job=\"node-exporter\"}",
+          "values": "1000+0x60"
+        },
+        {
+          "series": "node_memory_MemAvailable_bytes{instance=\"example-node\",job=\"node-exporter\"}",
+          "values": "700+0x60"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "30m",
+          "alertname": "NodeHighMemory",
+          "exp_alerts": []
+        }
+      ]
+    },
+    {
+      "name": "NodeHighMemory unhealthy",
+      "interval": "30s",
+      "input_series": [
+        {
+          "series": "node_memory_MemTotal_bytes{instance=\"example-node\",job=\"node-exporter\"}",
+          "values": "1000+0x60"
+        },
+        {
+          "series": "node_memory_MemAvailable_bytes{instance=\"example-node\",job=\"node-exporter\"}",
+          "values": "100+0x60"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "1m",
+          "alertname": "NodeHighMemory",
+          "exp_alerts": []
+        },
+        {
+          "eval_time": "30m",
+          "alertname": "NodeHighMemory",
+          "exp_alerts": [
+            {
+              "exp_labels": {
+                "job": "node-exporter",
+                "instance": "example-node",
+                "severity": "warning"
+              },
+              "exp_annotations": {
+                "summary": "High node memory utilization",
+                "description": "Node example-node has memory utilization above 85% for 10 minutes."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "NodeCriticalMemory healthy",
+      "interval": "30s",
+      "input_series": [
+        {
+          "series": "node_memory_MemTotal_bytes{instance=\"example-node\",job=\"node-exporter\"}",
+          "values": "1000+0x60"
+        },
+        {
+          "series": "node_memory_MemAvailable_bytes{instance=\"example-node\",job=\"node-exporter\"}",
+          "values": "700+0x60"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "30m",
+          "alertname": "NodeCriticalMemory",
+          "exp_alerts": []
+        }
+      ]
+    },
+    {
+      "name": "NodeCriticalMemory unhealthy",
+      "interval": "30s",
+      "input_series": [
+        {
+          "series": "node_memory_MemTotal_bytes{instance=\"example-node\",job=\"node-exporter\"}",
+          "values": "1000+0x60"
+        },
+        {
+          "series": "node_memory_MemAvailable_bytes{instance=\"example-node\",job=\"node-exporter\"}",
+          "values": "20+0x60"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "1m",
+          "alertname": "NodeCriticalMemory",
+          "exp_alerts": []
+        },
+        {
+          "eval_time": "30m",
+          "alertname": "NodeCriticalMemory",
+          "exp_alerts": [
+            {
+              "exp_labels": {
+                "job": "node-exporter",
+                "instance": "example-node",
+                "severity": "critical"
+              },
+              "exp_annotations": {
+                "summary": "Critical node memory utilization",
+                "description": "Node example-node has memory utilization above 95% for 5 minutes."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "NodeDiskSpaceLow healthy",
+      "interval": "30s",
+      "input_series": [
+        {
+          "series": "node_filesystem_size_bytes{device=\"/dev/example\",fstype=\"ext4\",instance=\"example-node\",job=\"node-exporter\",mountpoint=\"/\"}",
+          "values": "1000+0x60"
+        },
+        {
+          "series": "node_filesystem_avail_bytes{device=\"/dev/example\",fstype=\"ext4\",instance=\"example-node\",job=\"node-exporter\",mountpoint=\"/\"}",
+          "values": "700+0x60"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "30m",
+          "alertname": "NodeDiskSpaceLow",
+          "exp_alerts": []
+        }
+      ]
+    },
+    {
+      "name": "NodeDiskSpaceLow unhealthy",
+      "interval": "30s",
+      "input_series": [
+        {
+          "series": "node_filesystem_size_bytes{device=\"/dev/example\",fstype=\"ext4\",instance=\"example-node\",job=\"node-exporter\",mountpoint=\"/\"}",
+          "values": "1000+0x60"
+        },
+        {
+          "series": "node_filesystem_avail_bytes{device=\"/dev/example\",fstype=\"ext4\",instance=\"example-node\",job=\"node-exporter\",mountpoint=\"/\"}",
+          "values": "100+0x60"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "1m",
+          "alertname": "NodeDiskSpaceLow",
+          "exp_alerts": []
+        },
+        {
+          "eval_time": "30m",
+          "alertname": "NodeDiskSpaceLow",
+          "exp_alerts": [
+            {
+              "exp_labels": {
+                "job": "node-exporter",
+                "instance": "example-node",
+                "device": "/dev/example",
+                "mountpoint": "/",
+                "fstype": "ext4",
+                "severity": "warning"
+              },
+              "exp_annotations": {
+                "summary": "Low node disk space",
+                "description": "Filesystem / on example-node has less than 15% available space."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "NodeDiskSpaceCritical healthy",
+      "interval": "30s",
+      "input_series": [
+        {
+          "series": "node_filesystem_size_bytes{device=\"/dev/example\",fstype=\"ext4\",instance=\"example-node\",job=\"node-exporter\",mountpoint=\"/\"}",
+          "values": "1000+0x60"
+        },
+        {
+          "series": "node_filesystem_avail_bytes{device=\"/dev/example\",fstype=\"ext4\",instance=\"example-node\",job=\"node-exporter\",mountpoint=\"/\"}",
+          "values": "700+0x60"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "30m",
+          "alertname": "NodeDiskSpaceCritical",
+          "exp_alerts": []
+        }
+      ]
+    },
+    {
+      "name": "NodeDiskSpaceCritical unhealthy",
+      "interval": "30s",
+      "input_series": [
+        {
+          "series": "node_filesystem_size_bytes{device=\"/dev/example\",fstype=\"ext4\",instance=\"example-node\",job=\"node-exporter\",mountpoint=\"/\"}",
+          "values": "1000+0x60"
+        },
+        {
+          "series": "node_filesystem_avail_bytes{device=\"/dev/example\",fstype=\"ext4\",instance=\"example-node\",job=\"node-exporter\",mountpoint=\"/\"}",
+          "values": "20+0x60"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "1m",
+          "alertname": "NodeDiskSpaceCritical",
+          "exp_alerts": []
+        },
+        {
+          "eval_time": "30m",
+          "alertname": "NodeDiskSpaceCritical",
+          "exp_alerts": [
+            {
+              "exp_labels": {
+                "job": "node-exporter",
+                "instance": "example-node",
+                "device": "/dev/example",
+                "mountpoint": "/",
+                "fstype": "ext4",
+                "severity": "critical"
+              },
+              "exp_annotations": {
+                "summary": "Critical node disk space",
+                "description": "Filesystem / on example-node has less than 5% available space."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "NodeFilesystemReadOnly healthy",
+      "interval": "30s",
+      "input_series": [
+        {
+          "series": "node_filesystem_readonly{device=\"/dev/example\",fstype=\"ext4\",instance=\"example-node\",job=\"node-exporter\",mountpoint=\"/\"}",
+          "values": "0+0x60"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "30m",
+          "alertname": "NodeFilesystemReadOnly",
+          "exp_alerts": []
+        }
+      ]
+    },
+    {
+      "name": "NodeFilesystemReadOnly unhealthy",
+      "interval": "30s",
+      "input_series": [
+        {
+          "series": "node_filesystem_readonly{device=\"/dev/example\",fstype=\"ext4\",instance=\"example-node\",job=\"node-exporter\",mountpoint=\"/\"}",
+          "values": "1+0x60"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "1m",
+          "alertname": "NodeFilesystemReadOnly",
+          "exp_alerts": []
+        },
+        {
+          "eval_time": "30m",
+          "alertname": "NodeFilesystemReadOnly",
+          "exp_alerts": [
+            {
+              "exp_labels": {
+                "job": "node-exporter",
+                "instance": "example-node",
+                "device": "/dev/example",
+                "mountpoint": "/",
+                "fstype": "ext4",
+                "severity": "critical"
+              },
+              "exp_annotations": {
+                "summary": "Node filesystem is read-only",
+                "description": "Filesystem / on example-node is read-only."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "NodeFilesystemDeviceError healthy",
+      "interval": "30s",
+      "input_series": [
+        {
+          "series": "node_filesystem_device_error{device=\"/dev/example\",fstype=\"ext4\",instance=\"example-node\",job=\"node-exporter\",mountpoint=\"/\"}",
+          "values": "0+0x60"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "30m",
+          "alertname": "NodeFilesystemDeviceError",
+          "exp_alerts": []
+        }
+      ]
+    },
+    {
+      "name": "NodeFilesystemDeviceError unhealthy",
+      "interval": "30s",
+      "input_series": [
+        {
+          "series": "node_filesystem_device_error{device=\"/dev/example\",fstype=\"ext4\",instance=\"example-node\",job=\"node-exporter\",mountpoint=\"/\"}",
+          "values": "1+0x60"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "1m",
+          "alertname": "NodeFilesystemDeviceError",
+          "exp_alerts": []
+        },
+        {
+          "eval_time": "30m",
+          "alertname": "NodeFilesystemDeviceError",
+          "exp_alerts": [
+            {
+              "exp_labels": {
+                "job": "node-exporter",
+                "instance": "example-node",
+                "device": "/dev/example",
+                "mountpoint": "/",
+                "fstype": "ext4",
+                "severity": "warning"
+              },
+              "exp_annotations": {
+                "summary": "Node filesystem collection error",
+                "description": "Node Exporter cannot collect filesystem statistics for / on example-node."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "KubernetesNodeNotReady healthy",
+      "interval": "30s",
+      "input_series": [
+        {
+          "series": "kube_node_status_condition{condition=\"Ready\",node=\"example-node\",status=\"true\"}",
+          "values": "1+0x60"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "30m",
+          "alertname": "KubernetesNodeNotReady",
+          "exp_alerts": []
+        }
+      ]
+    },
+    {
+      "name": "KubernetesNodeNotReady unhealthy",
+      "interval": "30s",
+      "input_series": [
+        {
+          "series": "kube_node_status_condition{condition=\"Ready\",node=\"example-node\",status=\"true\"}",
+          "values": "0+0x60"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "1m",
+          "alertname": "KubernetesNodeNotReady",
+          "exp_alerts": []
+        },
+        {
+          "eval_time": "30m",
+          "alertname": "KubernetesNodeNotReady",
+          "exp_alerts": [
+            {
+              "exp_labels": {
+                "node": "example-node",
+                "condition": "Ready",
+                "status": "true",
+                "severity": "critical"
+              },
+              "exp_annotations": {
+                "summary": "Kubernetes node is not ready",
+                "description": "Kubernetes node example-node has not been Ready for 5 minutes."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "KubernetesPodCrashLooping healthy",
+      "interval": "30s",
+      "input_series": [
+        {
+          "series": "kube_pod_container_status_waiting_reason{container=\"example-container\",namespace=\"example\",pod=\"example-pod\",reason=\"CrashLoopBackOff\"}",
+          "values": "0+0x60"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "30m",
+          "alertname": "KubernetesPodCrashLooping",
+          "exp_alerts": []
+        }
+      ]
+    },
+    {
+      "name": "KubernetesPodCrashLooping unhealthy",
+      "interval": "30s",
+      "input_series": [
+        {
+          "series": "kube_pod_container_status_waiting_reason{container=\"example-container\",namespace=\"example\",pod=\"example-pod\",reason=\"CrashLoopBackOff\"}",
+          "values": "1+0x60"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "1m",
+          "alertname": "KubernetesPodCrashLooping",
+          "exp_alerts": []
+        },
+        {
+          "eval_time": "30m",
+          "alertname": "KubernetesPodCrashLooping",
+          "exp_alerts": [
+            {
+              "exp_labels": {
+                "namespace": "example",
+                "pod": "example-pod",
+                "container": "example-container",
+                "reason": "CrashLoopBackOff",
+                "severity": "warning"
+              },
+              "exp_annotations": {
+                "summary": "Kubernetes container is crash looping",
+                "description": "Container example-container in pod example/example-pod is repeatedly crashing."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "KubernetesPodPending healthy",
+      "interval": "30s",
+      "input_series": [
+        {
+          "series": "kube_pod_status_phase{namespace=\"example\",phase=\"Pending\",pod=\"example-pod\"}",
+          "values": "0+0x60"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "30m",
+          "alertname": "KubernetesPodPending",
+          "exp_alerts": []
+        }
+      ]
+    },
+    {
+      "name": "KubernetesPodPending unhealthy",
+      "interval": "30s",
+      "input_series": [
+        {
+          "series": "kube_pod_status_phase{namespace=\"example\",phase=\"Pending\",pod=\"example-pod\"}",
+          "values": "1+0x60"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "1m",
+          "alertname": "KubernetesPodPending",
+          "exp_alerts": []
+        },
+        {
+          "eval_time": "30m",
+          "alertname": "KubernetesPodPending",
+          "exp_alerts": [
+            {
+              "exp_labels": {
+                "namespace": "example",
+                "pod": "example-pod",
+                "phase": "Pending",
+                "severity": "warning"
+              },
+              "exp_annotations": {
+                "summary": "Kubernetes pod is pending",
+                "description": "Pod example/example-pod has been Pending for 15 minutes."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "KubernetesDeploymentMismatch healthy",
+      "interval": "30s",
+      "input_series": [
+        {
+          "series": "kube_deployment_spec_replicas{deployment=\"example-deployment\",namespace=\"example\"}",
+          "values": "2+0x60"
+        },
+        {
+          "series": "kube_deployment_status_replicas_available{deployment=\"example-deployment\",namespace=\"example\"}",
+          "values": "2+0x60"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "30m",
+          "alertname": "KubernetesDeploymentMismatch",
+          "exp_alerts": []
+        }
+      ]
+    },
+    {
+      "name": "KubernetesDeploymentMismatch unhealthy",
+      "interval": "30s",
+      "input_series": [
+        {
+          "series": "kube_deployment_spec_replicas{deployment=\"example-deployment\",namespace=\"example\"}",
+          "values": "2+0x60"
+        },
+        {
+          "series": "kube_deployment_status_replicas_available{deployment=\"example-deployment\",namespace=\"example\"}",
+          "values": "1+0x60"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "1m",
+          "alertname": "KubernetesDeploymentMismatch",
+          "exp_alerts": []
+        },
+        {
+          "eval_time": "30m",
+          "alertname": "KubernetesDeploymentMismatch",
+          "exp_alerts": [
+            {
+              "exp_labels": {
+                "namespace": "example",
+                "deployment": "example-deployment",
+                "severity": "warning"
+              },
+              "exp_annotations": {
+                "summary": "Kubernetes deployment replica mismatch",
+                "description": "Deployment example/example-deployment has fewer available replicas than requested."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "KubernetesPVCNotBound healthy",
+      "interval": "30s",
+      "input_series": [
+        {
+          "series": "kube_persistentvolumeclaim_status_phase{namespace=\"example\",persistentvolumeclaim=\"example-pvc\",phase=\"Pending\"}",
+          "values": "0+0x60"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "30m",
+          "alertname": "KubernetesPVCNotBound",
+          "exp_alerts": []
+        }
+      ]
+    },
+    {
+      "name": "KubernetesPVCNotBound unhealthy",
+      "interval": "30s",
+      "input_series": [
+        {
+          "series": "kube_persistentvolumeclaim_status_phase{namespace=\"example\",persistentvolumeclaim=\"example-pvc\",phase=\"Pending\"}",
+          "values": "1+0x60"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "1m",
+          "alertname": "KubernetesPVCNotBound",
+          "exp_alerts": []
+        },
+        {
+          "eval_time": "30m",
+          "alertname": "KubernetesPVCNotBound",
+          "exp_alerts": [
+            {
+              "exp_labels": {
+                "namespace": "example",
+                "persistentvolumeclaim": "example-pvc",
+                "phase": "Pending",
+                "severity": "warning"
+              },
+              "exp_annotations": {
+                "summary": "Kubernetes PVC is not bound",
+                "description": "PVC example/example-pvc has not been Bound for 10 minutes."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "KubernetesContainerFrequentRestarts healthy",
+      "interval": "30s",
+      "input_series": [
+        {
+          "series": "kube_pod_container_status_restarts_total{container=\"example-container\",namespace=\"example\",pod=\"example-pod\"}",
+          "values": "0+0x60"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "30m",
+          "alertname": "KubernetesContainerFrequentRestarts",
+          "exp_alerts": []
+        }
+      ]
+    },
+    {
+      "name": "KubernetesContainerFrequentRestarts unhealthy",
+      "interval": "30s",
+      "input_series": [
+        {
+          "series": "kube_pod_container_status_restarts_total{container=\"example-container\",namespace=\"example\",pod=\"example-pod\"}",
+          "values": "0+1x60"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "1m",
+          "alertname": "KubernetesContainerFrequentRestarts",
+          "exp_alerts": []
+        },
+        {
+          "eval_time": "30m",
+          "alertname": "KubernetesContainerFrequentRestarts",
+          "exp_alerts": [
+            {
+              "exp_labels": {
+                "namespace": "example",
+                "pod": "example-pod",
+                "container": "example-container",
+                "severity": "warning"
+              },
+              "exp_annotations": {
+                "summary": "Kubernetes container restarts frequently",
+                "description": "Container example-container in pod example/example-pod has restarted repeatedly."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "KubernetesNodeExporterMissing healthy",
+      "interval": "30s",
+      "input_series": [
+        {
+          "series": "kube_node_info{node=\"example-node\"}",
+          "values": "1+0x60"
+        },
+        {
+          "series": "up{instance=\"example-node\",job=\"node-exporter\"}",
+          "values": "1+0x60"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "30m",
+          "alertname": "KubernetesNodeExporterMissing",
+          "exp_alerts": []
+        }
+      ]
+    },
+    {
+      "name": "KubernetesNodeExporterMissing unhealthy",
+      "interval": "30s",
+      "input_series": [
+        {
+          "series": "kube_node_info{node=\"example-node\"}",
+          "values": "1+0x60"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "1m",
+          "alertname": "KubernetesNodeExporterMissing",
+          "exp_alerts": []
+        },
+        {
+          "eval_time": "30m",
+          "alertname": "KubernetesNodeExporterMissing",
+          "exp_alerts": [
+            {
+              "exp_labels": {
+                "node": "example-node",
+                "severity": "critical"
+              },
+              "exp_annotations": {
+                "summary": "Node Exporter target is missing",
+                "description": "No Node Exporter scrape target exists for Kubernetes node example-node."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "TLSCertificateExpiring healthy",
+      "interval": "30s",
+      "input_series": [
+        {
+          "series": "certmanager_certificate_expiration_timestamp_seconds{job=\"cert-manager\",name=\"example-certificate\",namespace=\"example\"}",
+          "values": "2592000+0x60"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "30m",
+          "alertname": "TLSCertificateExpiring",
+          "exp_alerts": []
+        }
+      ]
+    },
+    {
+      "name": "TLSCertificateExpiring unhealthy",
+      "interval": "30s",
+      "input_series": [
+        {
+          "series": "certmanager_certificate_expiration_timestamp_seconds{job=\"cert-manager\",name=\"example-certificate\",namespace=\"example\"}",
+          "values": "864000+0x60"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "1m",
+          "alertname": "TLSCertificateExpiring",
+          "exp_alerts": []
+        },
+        {
+          "eval_time": "30m",
+          "alertname": "TLSCertificateExpiring",
+          "exp_alerts": [
+            {
+              "exp_labels": {
+                "job": "cert-manager",
+                "namespace": "example",
+                "name": "example-certificate",
+                "severity": "warning"
+              },
+              "exp_annotations": {
+                "summary": "TLS certificate is expiring",
+                "description": "Certificate example/example-certificate expires in less than 14 days."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "TLSCertificateCritical healthy",
+      "interval": "30s",
+      "input_series": [
+        {
+          "series": "certmanager_certificate_expiration_timestamp_seconds{job=\"cert-manager\",name=\"example-certificate\",namespace=\"example\"}",
+          "values": "864000+0x60"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "30m",
+          "alertname": "TLSCertificateCritical",
+          "exp_alerts": []
+        }
+      ]
+    },
+    {
+      "name": "TLSCertificateCritical unhealthy",
+      "interval": "30s",
+      "input_series": [
+        {
+          "series": "certmanager_certificate_expiration_timestamp_seconds{job=\"cert-manager\",name=\"example-certificate\",namespace=\"example\"}",
+          "values": "172800+0x60"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "1m",
+          "alertname": "TLSCertificateCritical",
+          "exp_alerts": []
+        },
+        {
+          "eval_time": "30m",
+          "alertname": "TLSCertificateCritical",
+          "exp_alerts": [
+            {
+              "exp_labels": {
+                "job": "cert-manager",
+                "namespace": "example",
+                "name": "example-certificate",
+                "severity": "critical"
+              },
+              "exp_annotations": {
+                "summary": "TLS certificate expiration is critical",
+                "description": "Certificate example/example-certificate expires in less than 3 days or has already expired."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "TLSCertificateNotReady healthy",
+      "interval": "30s",
+      "input_series": [
+        {
+          "series": "certmanager_certificate_ready_status{condition=\"True\",job=\"cert-manager\",name=\"example-certificate\",namespace=\"example\"}",
+          "values": "1+0x60"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "30m",
+          "alertname": "TLSCertificateNotReady",
+          "exp_alerts": []
+        }
+      ]
+    },
+    {
+      "name": "TLSCertificateNotReady unhealthy",
+      "interval": "30s",
+      "input_series": [
+        {
+          "series": "certmanager_certificate_ready_status{condition=\"True\",job=\"cert-manager\",name=\"example-certificate\",namespace=\"example\"}",
+          "values": "0+0x60"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "1m",
+          "alertname": "TLSCertificateNotReady",
+          "exp_alerts": []
+        },
+        {
+          "eval_time": "30m",
+          "alertname": "TLSCertificateNotReady",
+          "exp_alerts": [
+            {
+              "exp_labels": {
+                "job": "cert-manager",
+                "namespace": "example",
+                "name": "example-certificate",
+                "condition": "True",
+                "severity": "warning"
+              },
+              "exp_annotations": {
+                "summary": "TLS certificate is not ready",
+                "description": "Certificate example/example-certificate has not been Ready for 15 minutes."
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+groups:
+  - name: tls-certificates
+    rules:
+      - alert: TLSCertificateExpiring
+        expr: |
+          (
+            certmanager_certificate_expiration_timestamp_seconds{
+              job="cert-manager"
+            } - time()
+          ) < 14 * 24 * 60 * 60
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "TLS certificate is expiring"
+          description: "Certificate {{ $labels.namespace }}/{{ $labels.name }} expires in less than 14 days."
+
+      - alert: TLSCertificateCritical
+        expr: |
+          (
+            certmanager_certificate_expiration_timestamp_seconds{
+              job="cert-manager"
+            } - time()
+          ) < 3 * 24 * 60 * 60
+        for: 15m
+        labels:
+          severity: critical
+        annotations:
+          summary: "TLS certificate expiration is critical"
+          description: "Certificate {{ $labels.namespace }}/{{ $labels.name }} expires in less than 3 days or has already expired."
+
+      - alert: TLSCertificateNotReady
+        expr: |
+          certmanager_certificate_ready_status{
+            job="cert-manager",condition="True"
+          } == 0
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "TLS certificate is not ready"
+          description: "Certificate {{ $labels.namespace }}/{{ $labels.name }} has not been Ready for 15 minutes."
