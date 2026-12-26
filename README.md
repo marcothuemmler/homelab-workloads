@@ -24,7 +24,9 @@ It leaves the LAN configuration, Traefik and applications for the next steps.
 1. Reserve a LAN address for [MetalLB](platform/README.md#metallb) and point the application DNS records at it.
 2. Configure [cert-manager](platform/README.md#cert-manager) for Cloudflare DNS-01.
 3. Set up [Traefik](platform/README.md#traefik) and verify the certificates.
-4. Prepare [Secrets](apps/README.md#secrets) and [storage](apps/README.md#postgresql-and-nfs) before deploying the applications.
+4. Configure [Authentik](platform/README.md#authentik) for single sign-on and
+   [monitoring](platform/README.md#monitoring) for metrics, dashboards and alerts.
+5. Prepare [Secrets](apps/README.md#secrets) and [storage](apps/README.md#postgresql-and-nfs) before deploying the applications.
 
 The [platform](platform/README.md) and [application](apps/README.md) guides assume you’ve updated the example values in your checkout. If you use an overlay, apply that directory instead.
 

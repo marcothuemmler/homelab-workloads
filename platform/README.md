@@ -75,3 +75,34 @@ kubectl -n traefik wait --for=condition=Ready certificate/umami certificate/link
   certificate/searxng certificate/home-assistant --timeout=180s
 kubectl -n traefik get service/traefik gateway/lan
 ```
+
+## Authentik
+
+Configure the [NFS exports](authentik/storage.yaml) for PostgreSQL and Authentik.
+In the [authentik namespace](authentik/namespace.yaml), create the Secrets
+`postgres-auth` (key `password`) and `authentik-auth` (key `secret-key`).
+
+The homelab overlay adds Gateway routing, TLS, SMTP and application blueprints.
+
+```bash
+kubectl apply -k platform/authentik
+kubectl -n authentik get pods,pvc
+```
+
+## Monitoring
+
+Replace `example-worker` in the local volumes and make each directory writable
+by its service UID and GID. [Prometheus](monitoring/storage.yaml) and
+[Alertmanager](monitoring/alertmanager-storage.yaml) use 65534,
+[Grafana](monitoring/grafana-storage.yaml) uses 472.
+Create `grafana-secrets` with keys `admin-password` and `secret-key`
+in the [monitoring namespace](monitoring/namespace.yaml).
+
+The [base Alertmanager config](monitoring/alertmanager/alertmanager.yml) discards
+notifications. The homelab overlay enables email alerts and exposes Grafana
+through the Gateway with Authentik sign-in.
+
+```bash
+kubectl apply -k platform/monitoring
+kubectl -n monitoring get pods,pvc
+```
