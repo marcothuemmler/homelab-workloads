@@ -19,6 +19,14 @@ This installs the [Gateway API](platform/README.md#gateway-api), [MetalLB](platf
 and [cert-manager](platform/README.md#cert-manager) from versioned upstream manifests.
 It leaves the LAN configuration, Traefik and applications for the next steps.
 
+After bootstrap, your overlay can pin all apps and platform configuration
+to one commit using the [shared base](base/kustomization.yaml).
+
+```yaml
+resources:
+  - https://github.com/marcothuemmler/homelab-workloads//base?ref=<commit>
+```
+
 ## Configuration
 
 1. Reserve a LAN address for [MetalLB](platform/README.md#metallb) and point the application DNS records at it.

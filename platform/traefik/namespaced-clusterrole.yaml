@@ -1,0 +1,35 @@
+# Source: https://github.com/traefik/traefik/blob/v3.8.2/docs/content/reference/dynamic-configuration/kubernetes-gateway-rbac.yml
+# Copyright (c) 2016-2020 Containous SAS; 2020-2025 Traefik Labs
+# SPDX-License-Identifier: MIT
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: traefik-gateway-namespaced
+rules:
+  - apiGroups: [""]
+    resources: [services, secrets, configmaps]
+    verbs: [list, watch]
+  - apiGroups: [discovery.k8s.io]
+    resources: [endpointslices]
+    verbs: [list, watch]
+  - apiGroups: [gateway.networking.k8s.io]
+    resources:
+      - gateways
+      - httproutes
+      - grpcroutes
+      - tcproutes
+      - tlsroutes
+      - referencegrants
+      - backendtlspolicies
+      - listenersets
+    verbs: [list, watch]
+  - apiGroups: [gateway.networking.k8s.io]
+    resources:
+      - gateways/status
+      - httproutes/status
+      - grpcroutes/status
+      - tcproutes/status
+      - tlsroutes/status
+      - backendtlspolicies/status
+      - listenersets/status
+    verbs: [update]

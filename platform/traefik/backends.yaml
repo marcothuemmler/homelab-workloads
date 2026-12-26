@@ -1,0 +1,10 @@
+http:
+  services:
+    authentik:
+      loadBalancer:
+        servers:
+          - url: http://authentik.authentik.svc.cluster.local:9000
+    grafana:
+      loadBalancer:
+        servers:
+          - url: http://grafana.monitoring.svc.cluster.local:3000

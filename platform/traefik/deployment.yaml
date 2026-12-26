@@ -40,6 +40,9 @@ spec:
             - --providers.kubernetesgateway.gatewayclass=traefik
             - --providers.kubernetesgateway.statusaddress.service.name=traefik
             - --providers.kubernetesgateway.statusaddress.service.namespace=traefik
+            - --providers.kubernetesgateway.namespaces=traefik,home-assistant,linkwarden,searxng,umami
+            - --providers.kubernetesgateway.crossprovidernamespaces=traefik
+            - --providers.file.filename=/etc/traefik/dynamic/backends.yaml
           ports:
             - name: web
               containerPort: 80
@@ -57,3 +60,11 @@ spec:
             capabilities:
               drop: ["ALL"]
               add: ["NET_BIND_SERVICE"]
+          volumeMounts:
+            - name: backends
+              mountPath: /etc/traefik/dynamic
+              readOnly: true
+      volumes:
+        - name: backends
+          configMap:
+            name: traefik-backends

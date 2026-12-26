@@ -60,15 +60,17 @@ kubectl wait --for=condition=Ready clusterissuer/letsencrypt-cloudflare --timeou
 Traefik terminates TLS on the `lan` Gateway. Each HTTPS listener accepts
 routes from one application namespace. The HTTP listener is shared.
 
-The [ClusterRole](traefik/clusterrole.yaml) comes from Traefik's
-[Gateway API RBAC manifest](https://github.com/traefik/traefik/blob/v3.8.2/docs/content/reference/dynamic-configuration/kubernetes-gateway-rbac.yml).
-The [binding](traefik/clusterrolebinding.yaml) uses the local ServiceAccount.
+Each namespace watched by [Traefik](traefik/deployment.yaml) needs a
+[RoleBinding](traefik/rolebinding.yaml).
 
 1. Match the [Service address](traefik/service.yaml) to the [MetalLB pool](metallb/config/ipaddresspool.yaml).
 2. Set the trusted proxy in [deployment.yaml](traefik/deployment.yaml) or remove the `trustedips` argument if clients connect directly.
 3. Use the same hostnames in the [Gateway](traefik/gateway.yaml), [certificates](traefik/certificate.yaml), [issuer](cert-manager/config/clusterissuer.yaml) and application HTTPRoutes.
 
 ```bash
+for app in home-assistant linkwarden searxng umami; do
+  kubectl apply -f "apps/$app/namespace.yaml" -f "apps/$app/traefik-rolebinding.yaml"
+done
 kubectl apply -k platform/traefik
 kubectl -n traefik rollout status deployment/traefik --timeout=120s
 kubectl -n traefik wait --for=condition=Ready certificate/umami certificate/linkwarden \
