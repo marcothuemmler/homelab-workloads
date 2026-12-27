@@ -52,6 +52,14 @@ spec:
               readOnly: true
             - name: cache
               mountPath: /var/cache/searxng
+      initContainers:
+        - name: wait-for-valkey
+          image: docker.io/valkey/valkey:8.1.13-alpine@sha256:082126f460d612af52b7266ca1b20e870a2f03487c680fabd1d6c053f6d2d6b1
+          command: ["valkey-cli", "-e", "-t", "2", "-h", "valkey", "PING"]
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
       volumes:
         - name: settings
           configMap:
