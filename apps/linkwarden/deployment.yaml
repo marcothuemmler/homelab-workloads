@@ -24,7 +24,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: linkwarden
-          image: ghcr.io/linkwarden/linkwarden@sha256:7c11fde57d1a0c819b6de0079966eba3a33584d718464af7dacde22bd470ae46
+          image: ghcr.io/linkwarden/linkwarden:v2.17.0@sha256:7c11fde57d1a0c819b6de0079966eba3a33584d718464af7dacde22bd470ae46
           resources:
             requests:
               cpu: 100m

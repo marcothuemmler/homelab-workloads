@@ -52,15 +52,3 @@ configMapGenerator:
     namespace: monitoring
     files:
       - prometheus.yml
-
-images:
-  - name: docker.io/prom/alertmanager
-    digest: sha256:4e3d029e69c7f61dd53a2b31a3dc427a2b81736cffca185c0854075e07969e36
-  - name: docker.io/grafana/grafana
-    digest: sha256:5733544633c2af3000acf7cb689848aaa9a87f8562d15e3f27b3f0f1341263a7
-  - name: docker.io/prom/prometheus
-    digest: sha256:a6f2ddb4d32d78318cb4b13444db5bc15121785be19b74599ae1067a9a20761c
-  - name: registry.k8s.io/kube-state-metrics/kube-state-metrics
-    digest: sha256:f087de8d12aa88c73469aaec9e72371c299bab95ee662144ba7a31ce848b0b47
-  - name: quay.io/prometheus/node-exporter
-    digest: sha256:011e2d12c5bff759b90804bda642664775d7b4b127bf5148539bb82d3f590bb7
