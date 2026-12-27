@@ -88,7 +88,7 @@ Set the hostname in [httproute.yaml](linkwarden/httproute.yaml) and the public `
 kubectl apply -k apps/linkwarden
 kubectl -n linkwarden rollout status deployment/postgres --timeout=120s
 kubectl -n linkwarden rollout status deployment/linkwarden --timeout=120s
-curl -fsS https://linkwarden.example.com/api/v1/auth/providers
+curl -fsS https://linkwarden.example.com/api/v1/auth/session
 ```
 
 ## SearXNG
