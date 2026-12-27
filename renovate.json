@@ -10,6 +10,12 @@
   "kubernetes": {
     "managerFilePatterns": ["/(deployment|daemonset)[.]yaml$/"]
   },
+  "packageRules": [
+    {
+      "matchPackageNames": ["docker.io/searxng/searxng"],
+      "versioning": "regex:^(?<major>[0-9]+)[.](?<minor>[0-9]+)[.](?<patch>[0-9]+)-[a-f0-9]{9}$"
+    }
+  ],
   "dependencyDashboard": { "enabled": true },
   "dependencyDashboardApproval": true,
   "automerge": false
