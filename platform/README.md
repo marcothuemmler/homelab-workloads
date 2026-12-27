@@ -4,32 +4,13 @@ Run `make bootstrap` from the repository root before configuring the platform.
 
 ## Gateway API
 
-`make gateway-api` installs the [v1.7.0 standard release](gateway-api/kustomization.yaml)
-and waits for the GatewayClass, Gateway and HTTPRoute CRDs.
-
-[Traefik](#traefik) implements the Gateway. Each application owns
-its HTTPRoutes.
+Cilium and the Gateway API CRDs are installed by homelab-k8s.
+Each application owns its HTTPRoutes.
 
 ```bash
+kubectl get gatewayclass cilium
 kubectl get crd gatewayclasses.gateway.networking.k8s.io \
   gateways.gateway.networking.k8s.io httproutes.gateway.networking.k8s.io
-```
-
-## MetalLB
-
-`make metallb` installs [MetalLB](metallb/upstream/kustomization.yaml) and waits
-for the controller and speakers.
-
-The `lan-gateway` pool reserves one address for Traefik. MetalLB advertises
-it on the LAN using [Layer 2](metallb/config/l2advertisement.yaml).
-
-Replace `192.0.2.10` in the [pool](metallb/config/ipaddresspool.yaml) and the
-[Traefik Service](traefik/service.yaml) with the same unused LAN address.
-Keep the `/32` suffix in the pool.
-
-```bash
-kubectl apply -k platform/metallb/config
-kubectl -n metallb-system get ipaddresspools,l2advertisements
 ```
 
 ## cert-manager
@@ -44,7 +25,7 @@ Ingress annotations and Kubernetes CSR signing are disabled.
 
 The [ClusterIssuer](cert-manager/config/clusterissuer.yaml) uses Let's Encrypt production
 with Cloudflare DNS-01. Update the solver's `dnsNames` to match the
-[certificates](traefik/certificate.yaml).
+[certificates](gateway/certificate.yaml).
 
 Create the `cloudflare-api-token` Secret in `cert-manager` with the key
 `api-token`. Scope the token to the relevant Cloudflare zone with DNS Edit
@@ -55,27 +36,27 @@ kubectl apply -k platform/cert-manager/config
 kubectl wait --for=condition=Ready clusterissuer/letsencrypt-cloudflare --timeout=120s
 ```
 
-## Traefik
+## Gateway
 
-Traefik terminates TLS on the `lan` Gateway. Each HTTPS listener accepts
-routes from one application namespace. The HTTP listener is shared.
+Cilium implements the `lan` Gateway using Envoy.
+Each HTTPS listener accepts routes from one application namespace.
+The HTTP listener is shared.
 
-Each namespace watched by [Traefik](traefik/deployment.yaml) needs a
-[RoleBinding](traefik/rolebinding.yaml).
+Configure the LAN address using Cilium LoadBalancer IPAM and
+L2 announcements in your environment-specific overlay.
 
-1. Match the [Service address](traefik/service.yaml) to the [MetalLB pool](metallb/config/ipaddresspool.yaml).
-2. Set the trusted proxy in [deployment.yaml](traefik/deployment.yaml) or remove the `trustedips` argument if clients connect directly.
-3. Use the same hostnames in the [Gateway](traefik/gateway.yaml), [certificates](traefik/certificate.yaml), [issuer](cert-manager/config/clusterissuer.yaml) and application HTTPRoutes.
+Use the same hostnames in the [Gateway](gateway/gateway.yaml),
+[certificates](gateway/certificate.yaml),
+[issuer](cert-manager/config/clusterissuer.yaml) and application HTTPRoutes.
 
 ```bash
-for app in home-assistant linkwarden searxng umami; do
-  kubectl apply -f "apps/$app/namespace.yaml" -f "apps/$app/traefik-rolebinding.yaml"
-done
-kubectl apply -k platform/traefik
-kubectl -n traefik rollout status deployment/traefik --timeout=120s
-kubectl -n traefik wait --for=condition=Ready certificate/umami certificate/linkwarden \
+kubectl apply -k platform/gateway
+kubectl -n gateway wait --for=condition=Ready \
+  certificate/umami certificate/linkwarden \
   certificate/searxng certificate/home-assistant --timeout=180s
-kubectl -n traefik get service/traefik gateway/lan
+kubectl -n gateway wait --for=condition=Programmed \
+  gateway/lan --timeout=180s
+kubectl -n gateway get gateways,services
 ```
 
 ## Authentik

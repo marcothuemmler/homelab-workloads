@@ -6,10 +6,10 @@ metadata:
 spec:
   parentRefs:
     - name: lan
-      namespace: traefik
+      namespace: gateway
       sectionName: http
     - name: lan
-      namespace: traefik
+      namespace: gateway
       sectionName: https
   hostnames:
     - search.example.com

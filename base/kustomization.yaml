@@ -3,9 +3,8 @@ kind: Kustomization
 
 resources:
   - ../platform/monitoring
-  - ../platform/metallb/config
   - ../platform/cert-manager/config
-  - ../platform/traefik
+  - ../platform/gateway
   - ../platform/authentik
   - ../apps/searxng
   - ../apps/umami

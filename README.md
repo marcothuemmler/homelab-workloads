@@ -15,9 +15,11 @@ kubectl config current-context
 make bootstrap
 ```
 
-This installs the [Gateway API](platform/README.md#gateway-api), [MetalLB](platform/README.md#metallb)
-and [cert-manager](platform/README.md#cert-manager) from versioned upstream manifests.
-It leaves the LAN configuration, Traefik and applications for the next steps.
+This installs [cert-manager](platform/README.md#cert-manager)
+from versioned upstream manifests.
+
+The cluster must already provide Cilium and the Gateway API CRDs,
+as configured by homelab-k8s.
 
 After bootstrap, your overlay can pin all apps and platform configuration
 to one commit using the [shared base](base/kustomization.yaml).
@@ -29,9 +31,11 @@ resources:
 
 ## Configuration
 
-1. Reserve a LAN address for [MetalLB](platform/README.md#metallb) and point the application DNS records at it.
+1. Reserve a LAN address for the [Gateway](platform/README.md#gateway)
+   using Cilium LoadBalancer IPAM and L2 announcements, and point
+   the application DNS records at it.
 2. Configure [cert-manager](platform/README.md#cert-manager) for Cloudflare DNS-01.
-3. Set up [Traefik](platform/README.md#traefik) and verify the certificates.
+3. Set up the [Gateway](platform/README.md#gateway) and verify the certificates.
 4. Configure [Authentik](platform/README.md#authentik) for single sign-on and
    [monitoring](platform/README.md#monitoring) for metrics, dashboards and alerts.
 5. Prepare [Secrets](apps/README.md#secrets) and [storage](apps/README.md#postgresql-and-nfs) before deploying the applications.

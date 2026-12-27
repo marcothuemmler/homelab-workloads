@@ -90,3 +90,30 @@ scrape_configs:
         action: keep
       - source_labels: [__meta_kubernetes_pod_node_name]
         target_label: instance
+
+  - job_name: cilium
+    kubernetes_sd_configs:
+      - role: node
+    relabel_configs:
+      - source_labels: [__address__]
+        regex: '(.+):[0-9]+'
+        replacement: '${1}:9962'
+        target_label: __address__
+      - source_labels: [__meta_kubernetes_node_name]
+        target_label: instance
+
+  - job_name: cilium-envoy
+    kubernetes_sd_configs:
+      - role: node
+    relabel_configs:
+      - source_labels: [__address__]
+        regex: '(.+):[0-9]+'
+        replacement: '${1}:9964'
+        target_label: __address__
+      - source_labels: [__meta_kubernetes_node_name]
+        target_label: instance
+
+  - job_name: cilium-operator
+    static_configs:
+      - targets:
+          - cilium-operator.kube-system.svc:9963

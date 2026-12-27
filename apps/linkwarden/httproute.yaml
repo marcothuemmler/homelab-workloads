@@ -6,7 +6,7 @@ metadata:
 spec:
   parentRefs:
     - name: lan
-      namespace: traefik
+      namespace: gateway
       sectionName: https-linkwarden
   hostnames:
     - linkwarden.example.com
@@ -23,7 +23,7 @@ metadata:
 spec:
   parentRefs:
     - name: lan
-      namespace: traefik
+      namespace: gateway
       sectionName: http
   hostnames:
     - linkwarden.example.com

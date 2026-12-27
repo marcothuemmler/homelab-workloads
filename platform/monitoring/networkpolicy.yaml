@@ -286,25 +286,19 @@ spec:
         - protocol: TCP
           port: 9402
 ---
-apiVersion: networking.k8s.io/v1
-kind: NetworkPolicy
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
 metadata:
-  name: grafana-from-traefik
+  name: grafana-from-gateway
   namespace: monitoring
 spec:
-  podSelector:
+  endpointSelector:
     matchLabels:
       app: grafana
-  policyTypes:
-    - Ingress
   ingress:
-    - from:
-        - namespaceSelector:
-            matchLabels:
-              kubernetes.io/metadata.name: traefik
-          podSelector:
-            matchLabels:
-              app: traefik
-      ports:
-        - protocol: TCP
-          port: 3000
+    - fromEntities:
+        - ingress
+      toPorts:
+        - ports:
+            - port: "3000"
+              protocol: TCP

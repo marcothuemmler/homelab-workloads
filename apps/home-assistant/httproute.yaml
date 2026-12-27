@@ -6,7 +6,7 @@ metadata:
 spec:
   parentRefs:
     - name: lan
-      namespace: traefik
+      namespace: gateway
       sectionName: https-home-assistant
   hostnames:
     - homeassistant.example.com
@@ -23,7 +23,7 @@ metadata:
 spec:
   parentRefs:
     - name: lan
-      namespace: traefik
+      namespace: gateway
       sectionName: http
   hostnames:
     - homeassistant.example.com

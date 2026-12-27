@@ -1,7 +1,7 @@
 # Applications
 
 Run commands from the repository root. Match each HTTPRoute hostname
-to its [Gateway listener](../platform/traefik/gateway.yaml).
+to its [Gateway listener](../platform/gateway/gateway.yaml).
 
 ## Secrets
 
@@ -64,7 +64,7 @@ complete, remove the temporary replica overrides and run
 
 ## Home Assistant
 
-Home Assistant runs outside the cluster. Traefik routes requests to a
+Home Assistant runs outside the cluster. Cilium routes requests to a
 [Service](home-assistant/service.yaml) without a selector. Its [EndpointSlice](home-assistant/endpointslice.yaml)
 points to the external HTTP backend on port 80.
 
