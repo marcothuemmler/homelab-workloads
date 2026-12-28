@@ -12,14 +12,23 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: prometheus-dns
+  name: prometheus
   namespace: monitoring
 spec:
   podSelector:
     matchLabels:
       app: prometheus
   policyTypes:
+    - Ingress
     - Egress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: grafana
+      ports:
+        - protocol: TCP
+          port: 9090
   egress:
     - to:
         - namespaceSelector:
@@ -33,19 +42,6 @@ spec:
           port: 53
         - protocol: TCP
           port: 53
----
-apiVersion: networking.k8s.io/v1
-kind: NetworkPolicy
-metadata:
-  name: prometheus-to-kube-state-metrics
-  namespace: monitoring
-spec:
-  podSelector:
-    matchLabels:
-      app: prometheus
-  policyTypes:
-    - Egress
-  egress:
     - to:
         - podSelector:
             matchLabels:
@@ -53,6 +49,35 @@ spec:
       ports:
         - protocol: TCP
           port: 8080
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: monitoring-node
+          podSelector:
+            matchLabels:
+              app: node-exporter
+      ports:
+        - protocol: TCP
+          port: 9100
+    - to:
+        - podSelector:
+            matchLabels:
+              app: alertmanager
+      ports:
+        - protocol: TCP
+          port: 9093
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: cert-manager
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/component: controller
+              app.kubernetes.io/name: cert-manager
+              app.kubernetes.io/instance: cert-manager
+      ports:
+        - protocol: TCP
+          port: 9402
 ---
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
@@ -111,30 +136,7 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: prometheus-to-node-exporter
-  namespace: monitoring
-spec:
-  podSelector:
-    matchLabels:
-      app: prometheus
-  policyTypes:
-    - Egress
-  egress:
-    - to:
-        - namespaceSelector:
-            matchLabels:
-              kubernetes.io/metadata.name: monitoring-node
-          podSelector:
-            matchLabels:
-              app: node-exporter
-      ports:
-        - protocol: TCP
-          port: 9100
----
-apiVersion: networking.k8s.io/v1
-kind: NetworkPolicy
-metadata:
-  name: grafana-dns
+  name: grafana
   namespace: monitoring
 spec:
   podSelector:
@@ -155,19 +157,6 @@ spec:
           port: 53
         - protocol: TCP
           port: 53
----
-apiVersion: networking.k8s.io/v1
-kind: NetworkPolicy
-metadata:
-  name: grafana-to-prometheus
-  namespace: monitoring
-spec:
-  podSelector:
-    matchLabels:
-      app: grafana
-  policyTypes:
-    - Egress
-  egress:
     - to:
         - podSelector:
             matchLabels:
@@ -175,46 +164,6 @@ spec:
       ports:
         - protocol: TCP
           port: 9090
----
-apiVersion: networking.k8s.io/v1
-kind: NetworkPolicy
-metadata:
-  name: prometheus-from-grafana
-  namespace: monitoring
-spec:
-  podSelector:
-    matchLabels:
-      app: prometheus
-  policyTypes:
-    - Ingress
-  ingress:
-    - from:
-        - podSelector:
-            matchLabels:
-              app: grafana
-      ports:
-        - protocol: TCP
-          port: 9090
----
-apiVersion: networking.k8s.io/v1
-kind: NetworkPolicy
-metadata:
-  name: prometheus-to-alertmanager
-  namespace: monitoring
-spec:
-  podSelector:
-    matchLabels:
-      app: prometheus
-  policyTypes:
-    - Egress
-  egress:
-    - to:
-        - podSelector:
-            matchLabels:
-              app: alertmanager
-      ports:
-        - protocol: TCP
-          port: 9093
 ---
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
@@ -235,31 +184,6 @@ spec:
       ports:
         - protocol: TCP
           port: 9093
----
-apiVersion: networking.k8s.io/v1
-kind: NetworkPolicy
-metadata:
-  name: prometheus-to-cert-manager
-  namespace: monitoring
-spec:
-  podSelector:
-    matchLabels:
-      app: prometheus
-  policyTypes:
-    - Egress
-  egress:
-    - to:
-        - namespaceSelector:
-            matchLabels:
-              kubernetes.io/metadata.name: cert-manager
-          podSelector:
-            matchLabels:
-              app.kubernetes.io/component: controller
-              app.kubernetes.io/name: cert-manager
-              app.kubernetes.io/instance: cert-manager
-      ports:
-        - protocol: TCP
-          port: 9402
 ---
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
