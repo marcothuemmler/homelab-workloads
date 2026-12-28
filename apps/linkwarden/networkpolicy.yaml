@@ -87,3 +87,6 @@ spec:
               - 240.0.0.0/4
       ports:
         - protocol: TCP
+          port: 80
+        - protocol: TCP
+          port: 443

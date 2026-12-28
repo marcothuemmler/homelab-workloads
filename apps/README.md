@@ -82,7 +82,7 @@ kubectl -n home-assistant get endpointslices,httproutes
 Linkwarden stores bookmarks in PostgreSQL and archived files under `/data/data`.
 
 Set the hostname in [httproute.yaml](linkwarden/httproute.yaml) and the public `NEXTAUTH_URL` in
-[deployment.yaml](linkwarden/deployment.yaml). Keep `NEXTAUTH_URL_INTERNAL` on loopback.
+[deployment.yaml](linkwarden/deployment.yaml).
 
 ```bash
 kubectl apply -k apps/linkwarden
