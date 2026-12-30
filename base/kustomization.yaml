@@ -7,6 +7,5 @@ resources:
   - ../platform/gateway
   - ../platform/authentik
   - ../apps/searxng
-  - ../apps/umami
   - ../apps/linkwarden
   - ../apps/home-assistant

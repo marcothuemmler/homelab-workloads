@@ -52,8 +52,8 @@ Use the same hostnames in the [Gateway](gateway/gateway.yaml),
 ```bash
 kubectl apply -k platform/gateway
 kubectl -n gateway wait --for=condition=Ready \
-  certificate/umami certificate/linkwarden \
-  certificate/searxng certificate/home-assistant --timeout=180s
+  certificate/linkwarden certificate/searxng \
+  certificate/home-assistant --timeout=180s
 kubectl -n gateway wait --for=condition=Programmed \
   gateway/lan --timeout=180s
 kubectl -n gateway get gateways,services

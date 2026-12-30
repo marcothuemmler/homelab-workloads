@@ -15,20 +15,6 @@ spec:
 apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
-  name: umami
-  namespace: gateway
-spec:
-  secretName: umami-tls
-  dnsNames:
-    - umami.example.com
-  issuerRef:
-    name: letsencrypt-cloudflare
-    kind: ClusterIssuer
-    group: cert-manager.io
----
-apiVersion: cert-manager.io/v1
-kind: Certificate
-metadata:
   name: linkwarden
   namespace: gateway
 spec:

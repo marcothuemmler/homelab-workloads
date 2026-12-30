@@ -16,7 +16,7 @@ spec:
             matchExpressions:
               - key: kubernetes.io/metadata.name
                 operator: In
-                values: [searxng, umami, linkwarden, home-assistant]
+                values: [searxng, linkwarden, home-assistant]
     - name: https
       hostname: search.example.com
       port: 443
@@ -31,20 +31,6 @@ spec:
           selector:
             matchLabels:
               kubernetes.io/metadata.name: searxng
-    - name: https-umami
-      hostname: umami.example.com
-      port: 443
-      protocol: HTTPS
-      tls:
-        mode: Terminate
-        certificateRefs:
-          - name: umami-tls
-      allowedRoutes:
-        namespaces:
-          from: Selector
-          selector:
-            matchLabels:
-              kubernetes.io/metadata.name: umami
     - name: https-linkwarden
       hostname: linkwarden.example.com
       port: 443

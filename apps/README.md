@@ -8,7 +8,7 @@ to its [Gateway listener](../platform/gateway/gateway.yaml).
 Create the namespace before adding its Secrets. For example:
 
 ```bash
-kubectl apply -f apps/umami/namespace.yaml
+kubectl apply -f apps/linkwarden/namespace.yaml
 ```
 
 | Namespace | Secret | Key |
@@ -16,16 +16,14 @@ kubectl apply -f apps/umami/namespace.yaml
 | `linkwarden` | `linkwarden-auth` | `nextauth-secret` |
 | `linkwarden` | `postgres-auth` | `password` |
 | `searxng` | `searxng-secret` | `secret-key` |
-| `umami` | `umami-auth` | `app-secret` |
-| `umami` | `postgres-auth` | `password` |
 
-Use URL-safe PostgreSQL passwords. Both applications embed them in `DATABASE_URL`.
+Use a URL-safe PostgreSQL password. Linkwarden embeds it in `DATABASE_URL`.
 Generate a random `secret-key` for SearXNG.
 
 ## PostgreSQL and NFS
 
 Update the NFS server and exports in the [Linkwarden](linkwarden/storage.yaml)
-and [Umami](umami/storage.yaml) manifests. Workers need an NFSv4.1 client.
+manifest. Workers need an NFSv4.1 client.
 PostgreSQL runs as UID and GID 70.
 
 The volumes use `Retain`. If a worker becomes unreachable, confirm the
@@ -35,13 +33,10 @@ old PostgreSQL instance has stopped before starting another on the same export.
 
 On a fresh cluster, prepare the namespaces, Secrets and empty NFS exports first.
 Temporarily add the following to the Kustomization you normally deploy.
-Include only the applications you are restoring.
 
 ```yaml
 replicas:
   - name: linkwarden
-    count: 0
-  - name: umami
     count: 0
 ```
 
@@ -57,9 +52,8 @@ kubectl apply -k "$config"
 kubectl -n "$app" rollout status deployment/postgres --timeout=120s
 ```
 
-Restore the database and, for Linkwarden, the archive files. Repeat the
-PostgreSQL check and restore for Umami if needed. Once all restores are
-complete, remove the temporary replica overrides and run
+Restore the database and the archive files. Once both restores are
+complete, remove the temporary replica override and run
 `kubectl apply -k "$config"` again.
 
 ## Home Assistant
@@ -105,17 +99,4 @@ kubectl apply -k apps/searxng
 kubectl -n searxng rollout status deployment/valkey --timeout=120s
 kubectl -n searxng rollout status deployment/searxng --timeout=120s
 curl -fsS https://search.example.com/healthz
-```
-
-## Umami
-
-Umami stores analytics data in PostgreSQL.
-
-Set the hostname in [httproute.yaml](umami/httproute.yaml).
-
-```bash
-kubectl apply -k apps/umami
-kubectl -n umami rollout status deployment/postgres --timeout=120s
-kubectl -n umami rollout status deployment/umami --timeout=120s
-curl -fsS https://umami.example.com/api/heartbeat
 ```

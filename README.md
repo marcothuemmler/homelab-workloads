@@ -49,11 +49,10 @@ The [platform](platform/README.md) and [application](apps/README.md) guides assu
 | [Home Assistant](apps/README.md#home-assistant) | `homeassistant.example.com` | External HTTP endpoint |
 | [Linkwarden](apps/README.md#linkwarden) | `linkwarden.example.com` | PostgreSQL and archive files on NFS |
 | [SearXNG](apps/README.md#searxng) | `search.example.com` | Valkey |
-| [Umami](apps/README.md#umami) | `umami.example.com` | PostgreSQL on NFS |
 
 ## Local overrides
 
-For example, to change the NFS server for Umami, save this as
+For example, to change the NFS server for the Linkwarden database, save this as
 `local/kustomization.yaml` in the repository root.
 
 ```yaml
@@ -61,14 +60,14 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
 resources:
-  - ../apps/umami
+  - ../apps/linkwarden
 
 replacements:
   - sourceValue: 198.51.100.30
     targets:
-      - select: {kind: PersistentVolume, name: nfs-storage-umami}
+      - select: {kind: PersistentVolume, name: nfs-storage-linkwarden-db}
         fieldPaths: [spec.nfs.server]
 ```
 
 Preview the result with `kubectl kustomize local`. This example changes
-only the NFS address.
+only that NFS address.
