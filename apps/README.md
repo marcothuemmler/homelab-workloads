@@ -94,7 +94,7 @@ curl -fsS https://linkwarden.example.com/api/v1/auth/session
 ## SearXNG
 
 SearXNG uses Valkey for rate limiting. The [HTTPRoute](searxng/httproute.yaml)
-accepts HTTP and HTTPS on the `lan` Gateway.
+serves HTTPS on the `lan` Gateway and redirects HTTP.
 
 Update the hostname, contact address and trusted proxy ranges in
 [httproute.yaml](searxng/httproute.yaml) and [configmap.yaml](searxng/configmap.yaml).

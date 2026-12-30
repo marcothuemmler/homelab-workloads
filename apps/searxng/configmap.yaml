@@ -15,6 +15,7 @@ data:
     server:
       limiter: true
       image_proxy: true
+      method: "POST"
     search:
       safe_search: 0
       autocomplete: google
